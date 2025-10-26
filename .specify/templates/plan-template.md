@@ -11,27 +11,25 @@
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [single/web/mobile - determines source structure]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: TypeScript 5.x with Next.js (App Router)  
+**Primary Dependencies**: React 18, Tailwind CSS, ESLint, Playwright  
+**Storage**: Browser `localStorage` for learner progress and preferences  
+**Testing**: Vitest or Jest for unit coverage; Playwright for end-to-end dictation flows  
+**Target Platform**: Evergreen desktop and mobile browsers (Chromium, Firefox, WebKit)  
+**Project Type**: Single Next.js web application  
+**Performance Goals**: Dictation feedback < 100 ms; audio playback ready < 1 s  
+**Constraints**: Offline-capable via persistent client storage; WCAG AA color contrast; no server-side persistence  
+**Scale/Scope**: Individual learners with expandable sentence catalog
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- [ ] Stack compliance: Plan keeps delivery inside the Next.js App Router with TypeScript `strict` mode.
+- [ ] Tailwind alignment: Components reuse Tailwind utility patterns and shared tokens defined in `tailwind.config.ts`.
+- [ ] Persistence plan: `localStorage` keys, schema versioning, and migration strategy are documented.
+- [ ] Feedback loop: Dictation flow includes immediate error highlighting and retry guidance.
+- [ ] Accessibility commitment: Keyboard navigation, semantic markup, and WCAG AA checks are accounted for in the plan.
 
 ## Project Structure
 
@@ -56,39 +54,15 @@ specs/[###-feature]/
 -->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
+app/
+  (route groups, pages, and layout)
+components/
+lib/
+styles/
+public/
 tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+  e2e/
+  unit/
 ```
 
 **Structure Decision**: [Document the selected structure and reference the real

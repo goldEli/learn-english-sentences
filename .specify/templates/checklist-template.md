@@ -20,17 +20,17 @@
   ============================================================================
 -->
 
-## [Category 1]
+## Dictation Experience
 
-- [ ] CHK001 First checklist item with clear action
-- [ ] CHK002 Second checklist item
-- [ ] CHK003 Third checklist item
+- [ ] CHK001 Play guided dictation flow in `/practice` and confirm immediate feedback renders
+- [ ] CHK002 Verify diff highlighting handles casing, punctuation, and whitespace variations
+- [ ] CHK003 Confirm attempt persists to `localStorage` and rehydrates on reload
 
-## [Category 2]
+## Accessibility & Styling
 
-- [ ] CHK004 Another category item
-- [ ] CHK005 Item with specific criteria
-- [ ] CHK006 Final item in this category
+- [ ] CHK004 Validate Tailwind utility usage aligns with design tokens (no ad-hoc CSS)
+- [ ] CHK005 Run axe or Lighthouse and ensure zero critical accessibility violations
+- [ ] CHK006 Tab through controls to confirm focus states and keyboard activation paths
 
 ## Notes
 

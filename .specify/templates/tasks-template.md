@@ -8,7 +8,7 @@ description: "Task list template for feature implementation"
 **Input**: Design documents from `/specs/[###-feature-name]/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Tests**: Include Playwright scenarios for core dictation journeys when requested. Unit tests may use Vitest/Jest.
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
@@ -46,28 +46,28 @@ description: "Task list template for feature implementation"
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-**Purpose**: Project initialization and basic structure
+**Purpose**: Initialize the Next.js + Tailwind workspace and shared tooling.
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
-- [ ] T003 [P] Configure linting and formatting tools
+- [ ] T001 Scaffold Next.js App Router project with TypeScript `strict` enabled
+- [ ] T002 Install Tailwind CSS, configure `tailwind.config.ts`, and add base styles
+- [ ] T003 [P] Configure ESLint/Prettier and Vitest/Jest to match repository standards
 
 ---
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-**Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
+**Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
 Examples of foundational tasks (adjust based on your project):
 
-- [ ] T004 Setup database schema and migrations framework
-- [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
-- [ ] T009 Setup environment configuration management
+- [ ] T004 Implement shared sentence data provider (static JSON or CMS integration)
+- [ ] T005 [P] Build `lib/local-storage.ts` helpers with schema versioning and guards
+- [ ] T006 [P] Set up audio playback utilities with graceful fallback messaging
+- [ ] T007 Create shared Tailwind component primitives (buttons, cards, feedback chips)
+- [ ] T008 Configure accessibility testing script (axe/Pa11y) for CI
+- [ ] T009 Establish environmental configuration pattern (e.g., feature flags via `next.config.js`)
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -83,17 +83,17 @@ Examples of foundational tasks (adjust based on your project):
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T010 [P] [US1] Playwright flow: start dictation, submit attempt, verify feedback in `tests/e2e/dictation.spec.ts`
+- [ ] T011 [P] [US1] Unit test for diff algorithm in `tests/unit/diff.spec.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T012 [P] [US1] Build dictation screen in `app/(dictation)/practice/page.tsx`
+- [ ] T013 [P] [US1] Implement diff/highlight utility in `lib/diff.ts`
+- [ ] T014 [US1] Wire audio playback hook in `lib/useAudioPrompt.ts`
+- [ ] T015 [US1] Persist attempts via `lib/local-storage.ts` and hydrate on load
+- [ ] T016 [US1] Add error states and retry controls for failed audio/compare actions
+- [ ] T017 [US1] Ensure WCAG AA contrast and keyboard navigation on dictation controls
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -107,15 +107,15 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T018 [P] [US2] Playwright regression for review workflow in `tests/e2e/review.spec.ts`
+- [ ] T019 [P] [US2] Unit test for `localStorage` migrations in `tests/unit/storage.spec.ts`
 
 ### Implementation for User Story 2
 
-- [ ] T020 [P] [US2] Create [Entity] model in src/models/[entity].py
-- [ ] T021 [US2] Implement [Service] in src/services/[service].py
-- [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T020 [P] [US2] Build review layout in `app/(dictation)/review/page.tsx`
+- [ ] T021 [US2] Surface attempt analytics (accuracy, attempts count) in `components/AttemptSummary.tsx`
+- [ ] T022 [US2] Implement playback reuse using `lib/useAudioPrompt.ts`
+- [ ] T023 [US2] Integrate review filters without mutating stored attempts
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -129,14 +129,14 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
 
-- [ ] T024 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T025 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T024 [P] [US3] Unit test for catalog import utility in `tests/unit/catalog.spec.ts`
+- [ ] T025 [P] [US3] Playwright smoke test for catalog management actions
 
 ### Implementation for User Story 3
 
-- [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
-- [ ] T027 [US3] Implement [Service] in src/services/[service].py
-- [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T026 [P] [US3] Build catalog editor UI in `app/(admin)/catalog/page.tsx`
+- [ ] T027 [US3] Create content schema and validation in `lib/catalog.ts`
+- [ ] T028 [US3] Wire import/export actions respecting existing attempt data
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -153,7 +153,7 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX [P] Documentation updates in docs/
 - [ ] TXXX Code cleanup and refactoring
 - [ ] TXXX Performance optimization across all stories
-- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
+- [ ] TXXX [P] Additional unit tests (if requested) in `tests/unit/`
 - [ ] TXXX Security hardening
 - [ ] TXXX Run quickstart.md validation
 
@@ -179,9 +179,9 @@ Examples of foundational tasks (adjust based on your project):
 ### Within Each User Story
 
 - Tests (if included) MUST be written and FAIL before implementation
-- Models before services
-- Services before endpoints
-- Core implementation before integration
+- Utilities before screens
+- Screens before shared layouts/navigation
+- Data wiring before polish states
 - Story complete before moving to next priority
 
 ### Parallel Opportunities

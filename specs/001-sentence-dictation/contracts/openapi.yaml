@@ -1,0 +1,317 @@
+openapi: 3.1.0
+info:
+  title: Sentence Dictation Management API
+  version: 0.1.0
+  description: >
+    Optional service layer mirroring client-side storage to support future sync.
+    All routes require authenticated sessions; role `manager` gates write access.
+servers:
+  - url: https://api.learn-english-sentences.local
+tags:
+  - name: Sentences
+  - name: Attempts
+paths:
+  /sentences:
+    get:
+      tags: [Sentences]
+      summary: List active sentences for learner practice.
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, archived]
+          description: Filter by publication status (defaults to active).
+        - in: query
+          name: tag
+          schema:
+            type: string
+          description: Optional tag filter.
+      responses:
+        '200':
+          description: Sentences fetched successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SentenceList'
+    post:
+      tags: [Sentences]
+      summary: Create a new sentence entry.
+      security:
+        - managerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SentenceCreate'
+      responses:
+        '201':
+          description: Sentence created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sentence'
+  /sentences/{id}:
+    patch:
+      tags: [Sentences]
+      summary: Update an existing sentence.
+      security:
+        - managerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SentenceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SentenceUpdate'
+      responses:
+        '200':
+          description: Sentence updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sentence'
+    delete:
+      tags: [Sentences]
+      summary: Archive or delete a sentence.
+      security:
+        - managerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SentenceId'
+        - in: query
+          name: mode
+          schema:
+            type: string
+            enum: [archive, delete]
+          description: >
+            Archive keeps attempts; delete performs hard removal (requires confirmation).
+      responses:
+        '204':
+          description: Sentence archived or deleted.
+  /sentences/{id}/versions:
+    get:
+      tags: [Sentences]
+      summary: Fetch version history for a sentence.
+      security:
+        - managerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/SentenceId'
+      responses:
+        '200':
+          description: Version list returned.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SentenceVersion'
+  /attempts:
+    post:
+      tags: [Attempts]
+      summary: Submit or sync a learner attempt.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttemptCreate'
+      responses:
+        '202':
+          description: Attempt accepted for persistence.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attempt'
+    get:
+      tags: [Attempts]
+      summary: Retrieve attempts by learner or sentence for review.
+      parameters:
+        - in: query
+          name: sentenceId
+          schema:
+            type: string
+          description: Optional filter by sentence.
+        - in: query
+          name: learnerId
+          schema:
+            type: string
+          description: Optional learner identifier.
+      responses:
+        '200':
+          description: Attempts fetched.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Attempt'
+
+components:
+  securitySchemes:
+    managerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    SentenceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    SentenceList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sentence'
+    Sentence:
+      type: object
+      required: [id, text, difficulty, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          minLength: 1
+          maxLength: 280
+          example: "Listening improves your pronunciation."
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        tags:
+          type: array
+          items:
+            type: string
+          example: ["listening", "pronunciation"]
+        voiceHint:
+          type: string
+        status:
+          type: string
+          enum: [active, archived]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    SentenceCreate:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          example: "Consistent practice drives progress."
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+          default: beginner
+        tags:
+          type: array
+          items:
+            type: string
+          example: ["habit", "motivation"]
+        voiceHint:
+          type: string
+          description: Optional speech synthesis voice identifier (e.g., en-US-Wavenet-C)
+    SentenceUpdate:
+      type: object
+      properties:
+        text:
+          type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        tags:
+          type: array
+          items:
+            type: string
+        voiceHint:
+          type: string
+        status:
+          type: string
+          enum: [active, archived]
+    SentenceVersion:
+      type: object
+      required: [id, sentenceId, text, difficulty, effectiveFrom]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sentenceId:
+          type: string
+        text:
+          type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        tags:
+          type: array
+          items:
+            type: string
+        voiceHint:
+          type: string
+        effectiveFrom:
+          type: string
+          format: date-time
+    Attempt:
+      type: object
+      required: [id, sentenceVersionId, accuracy, diff, completedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sentenceVersionId:
+          type: string
+        learnerId:
+          type: string
+        sessionId:
+          type: string
+        transcript:
+          type: string
+        accuracy:
+          type: number
+          minimum: 0
+          maximum: 1
+        diff:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiffSegment'
+        completedAt:
+          type: string
+          format: date-time
+    AttemptCreate:
+      type: object
+      required: [sentenceVersionId, transcript, accuracy, diff]
+      properties:
+        sentenceVersionId:
+          type: string
+        learnerId:
+          type: string
+        sessionId:
+          type: string
+        transcript:
+          type: string
+        accuracy:
+          type: number
+        diff:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiffSegment'
+        completedAt:
+          type: string
+          format: date-time
+    DiffSegment:
+      type: object
+      required: [type, value]
+      properties:
+        type:
+          type: string
+          enum: [equal, insert, delete, replace]
+        value:
+          type: string
